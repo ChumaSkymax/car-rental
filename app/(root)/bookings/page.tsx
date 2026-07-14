@@ -1,0 +1,211 @@
+import { bookings } from "@/constants/Bookings";
+import {
+    CalendarDays,
+    MapPin,
+    CircleDollarSign,
+    CarFront,
+} from "lucide-react";
+import Image from "next/image";
+
+export default function Bookings() {
+    return (
+        <section className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-24 xl:px-40 py-16 mt-16">
+
+            {/* Header */}
+            <div className="flex flex-col items-start">
+
+
+                <h1 className="text-4xl md:text-5xl font-bold text-zinc-900 mt-2">
+                    My Bookings
+                </h1>
+
+                <p className="text-zinc-500 mt-4 max-w-2xl">
+                    View and manage all your booked rides, rental periods,
+                    pickup locations, and payment details in one place.
+                </p>
+            </div>
+
+            {/* Cards */}
+            <div className="flex flex-col gap-6 mt-12">
+
+                {bookings.map((booking) => (
+                    <div
+                        key={booking.id}
+                        className="
+              group
+              relative
+              overflow-hidden
+              rounded-3xl
+              border border-white/20
+              bg-white/70
+              backdrop-blur-xl
+              shadow-lg
+              hover:shadow-2xl
+              transition-all
+              duration-300
+              p-5 md:p-7
+            "
+                    >
+
+                        {/* Glow */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+
+                        <div className="relative flex flex-wrap lg:flex-nowrap items-start gap-6">
+
+                            {/* LEFT SIDE */}
+                            <div className="flex flex-wrap sm:flex-nowrap gap-5 flex-1 w-full">
+
+                                {/* Image */}
+                                <div className="w-full sm:w-[280px] shrink-0">
+                                    <Image
+                                        src={booking.car.image}
+                                        alt={booking.car.name}
+                                        width={400}
+                                        height={220}
+                                        className="
+                      w-full
+                      h-[220px]
+                      rounded-2xl
+                      object-cover
+                    "
+                                    />
+                                </div>
+
+                                {/* Car Details */}
+                                <div className="flex flex-col justify-between flex-1">
+
+                                    {/* Top */}
+                                    <div>
+
+                                        <div className="flex flex-wrap items-center gap-3">
+
+                                            <span className="bg-primary/10 text-primary text-xs font-medium px-3 py-1 rounded-full">
+                                                {booking.bookingNo}
+                                            </span>
+
+                                            <span
+                                                className={`
+                          text-xs font-medium px-3 py-1 rounded-full
+                          ${booking.status === "Confirmed"
+                                                        ? "bg-green-100 text-green-600"
+                                                        : booking.status === "Pending"
+                                                            ? "bg-yellow-100 text-yellow-600"
+                                                            : booking.status === "Cancelled"
+                                                                ? "bg-red-100 text-red-600"
+                                                                : "bg-blue-100 text-blue-600"
+                                                    }
+                        `}
+                                            >
+                                                {booking.status}
+                                            </span>
+
+                                        </div>
+
+                                        <h2 className="text-2xl font-bold text-zinc-900 mt-4">
+                                            {booking.car.name}
+                                        </h2>
+
+                                        <p className="text-zinc-500 font-semibold text-xs mt-1">
+                                            {booking.car.year} • {booking.car.type}
+                                        </p>
+
+                                    </div>
+
+                                    {/* Info Grid */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+
+                                        {/* Rental Period */}
+                                        <div className="flex items-start gap-3">
+                                            <div className="bg-primary/10 p-2 rounded-xl">
+                                                <CalendarDays className="size-4 text-primary" />
+                                            </div>
+
+                                            <div>
+                                                <p className="text-sm text-zinc-500">
+                                                    Rental Period
+                                                </p>
+
+                                                <p className="text-xs font-medium text-zinc-800 mt-1">
+                                                    {booking.startDate} To {booking.endDate}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {/* Pickup */}
+                                        <div className="flex items-start gap-3">
+                                            <div className="bg-primary/10 p-2 rounded-xl">
+                                                <MapPin className="size-4 text-primary" />
+                                            </div>
+
+                                            <div>
+                                                <p className="text-sm text-zinc-500">
+                                                    Pickup Location
+                                                </p>
+
+                                                <p className="text-xs font-medium text-zinc-800 mt-1">
+                                                    {booking.pickupLocation}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* RIGHT SIDE */}
+                            <div
+                                className="
+                  w-full
+                  lg:w-[220px]
+                  border-t lg:border-t-0
+                  lg:border-l
+                  border-zinc-200
+                  pt-5 lg:pt-0
+                  lg:pl-6
+                  flex
+                  flex-row
+                  lg:flex-col
+                  items-center
+                  lg:items-end
+                  justify-between
+                  gap-5
+                "
+                            >
+
+                                {/* Price */}
+                                <div className="flex items-center gap-3">
+
+                                    <div className="bg-primary/10 p-2 rounded-2xl">
+                                        <CircleDollarSign className="size-4 text-primary" />
+                                    </div>
+
+                                    <div>
+                                        <p className="text-sm max-sm:text-xs text-zinc-500">
+                                            Total Price
+                                        </p>
+
+                                        <h1 className="text-2xl font-bold text-zinc-900">
+                                            ${booking.totalPrice}
+                                        </h1>
+                                    </div>
+                                </div>
+
+                                {/* Booking Date */}
+                                <div className="text-right">
+                                    <p className="text-sm max-sm:text-xs text-zinc-500">
+                                        Booked On
+                                    </p>
+
+                                    <p className="text-sm max-sm:text-xs font-medium text-zinc-800 mt-1">
+                                        {booking.bookedOn}
+                                    </p>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </section>
+    );
+}
