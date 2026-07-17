@@ -101,7 +101,7 @@ const VoiceAgentWidget = ({ title = "DriveX AI Assistant" }: VoiceAgentWidgetPro
     const activeStatus = demo ? "active" : status;
 
     const handleCall = async () => {
-        const assistantId: string | undefined = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
+        const assistantId: string | undefined = process.env.NEXT_PUBLIC_VAPI_USER_ASSISTANT_ID;
         // No assistant configured → run the visual simulation instead.
         if (!assistantId) {
             setDemo(true);

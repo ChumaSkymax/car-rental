@@ -427,6 +427,18 @@ export async function updateBookingStatus(bookingId: string, status: string) {
 // they can be called from the AI assistant's webhook, which has no cookies.
 // ---------------------------------------------------------------------------
 
+// Look up one of a user's bookings by EITHER its Mongo _id or its human
+// reference (e.g. "DX-2026-AB12CD"). The AI assistant only ever sees the human
+// reference, so it must be usable to cancel/update a booking. Always scoped to
+// the user so nobody can touch someone else's booking.
+async function findUserBooking(userId: string, bookingRef: string) {
+  const or: Record<string, unknown>[] = [{ bookingID: bookingRef }];
+  if (isValidObjectId(bookingRef)) {
+    or.push({ _id: bookingRef });
+  }
+  return Booking.findOne({ user: userId, $or: or }).lean();
+}
+
 // Get every booking that belongs to one user, newest first.
 export async function getUserBookings(userId: string) {
   try {
@@ -457,14 +469,14 @@ export async function getUserBookings(userId: string) {
 // Cancel a booking — but only if it belongs to this user and isn't already cancelled.
 export async function cancelBooking(userId: string, bookingId: string) {
   try {
-    if (!isValidObjectId(bookingId)) {
-      return { success: false as const, error: "Invalid booking id" };
+    if (!isValidObjectId(userId)) {
+      return { success: false as const, error: "Invalid user id" };
     }
 
     await assertCorrectDatabase();
 
-    // Find the booking, scoped to this user so nobody can cancel someone else's.
-    const booking = await Booking.findOne({ _id: bookingId, user: userId }).lean();
+    // Accept either the Mongo _id or the human reference, scoped to this user.
+    const booking = await findUserBooking(userId, bookingId);
     if (!booking) {
       return { success: false as const, error: "Booking not found" };
     }
@@ -473,7 +485,7 @@ export async function cancelBooking(userId: string, bookingId: string) {
     }
 
     const updated = await Booking.findByIdAndUpdate(
-      bookingId,
+      booking._id,
       { status: "Cancelled" },
       { returnDocument: "after" },
     ).lean();
@@ -508,13 +520,14 @@ export async function updateBooking(
   updates: UpdateBookingInput,
 ) {
   try {
-    if (!isValidObjectId(bookingId)) {
-      return { success: false as const, error: "Invalid booking id" };
+    if (!isValidObjectId(userId)) {
+      return { success: false as const, error: "Invalid user id" };
     }
 
     await assertCorrectDatabase();
 
-    const booking = await Booking.findOne({ _id: bookingId, user: userId }).lean();
+    // Accept either the Mongo _id or the human reference, scoped to this user.
+    const booking = await findUserBooking(userId, bookingId);
     if (!booking) {
       return { success: false as const, error: "Booking not found" };
     }
@@ -551,7 +564,7 @@ export async function updateBooking(
       // Make sure no OTHER active booking overlaps the new dates.
       const overlappingBooking = await Booking.findOne({
         car: booking.car,
-        _id: { $ne: bookingId },
+        _id: { $ne: booking._id },
         status: { $in: BLOCKING_STATUSES },
         startDate: { $lte: endDate },
         endDate: { $gte: startDate },
@@ -573,7 +586,7 @@ export async function updateBooking(
       changes.totalPrice = days * car.pricePerDay;
     }
 
-    const updated = await Booking.findByIdAndUpdate(bookingId, changes, {
+    const updated = await Booking.findByIdAndUpdate(booking._id, changes, {
       returnDocument: "after",
     }).lean();
 
