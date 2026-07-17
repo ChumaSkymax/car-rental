@@ -62,7 +62,7 @@ const Navbar = ({ user }: Props) => {
   -translate-x-1/2
   w-[95%]
   max-w-7xl
-  bg-white/90
+  bg-white/50
   backdrop-blur-xl
   border
   border-zinc-200

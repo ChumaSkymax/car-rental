@@ -1,13 +1,13 @@
 "use client"
 
-import { Loader2Icon, Lock, Mail } from "lucide-react"
+import { CarFront, Clock, Loader2Icon, Lock, Mail, ShieldCheck } from "lucide-react"
 import Image from "next/image"
 import { useForm, Controller } from "react-hook-form"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { signInSchema } from "@/zod/schemas"
 import z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -18,26 +18,21 @@ import { useRouter } from "next/navigation"
 
 type signInFormValues = z.infer<typeof signInSchema>
 
+const highlights = [
+    { icon: CarFront, text: "Hundreds of cars, ready when you are" },
+    { icon: ShieldCheck, text: "Secure booking and instant confirmation" },
+    { icon: Clock, text: "24/7 support with Caren, our AI assistant" },
+]
 
 export default function SignIn() {
-    const videoRef = useRef<HTMLVideoElement>(null);
     const [submitting, setSubmitting] = useState(false);
     const router = useRouter();
-
-    useEffect(() => {
-        if (videoRef.current) {
-            videoRef.current.playbackRate = 0.5;
-        }
-    }, []);
 
     const form = useForm<signInFormValues>({
         resolver: zodResolver(signInSchema),
         defaultValues: {
             email: "",
             password: ""
-
-
-
         },
     })
 
@@ -65,59 +60,68 @@ export default function SignIn() {
         }
     }
 
-
-
-
-
     return (
-        <div className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden">
+        <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
+            {/* Brand panel */}
+            <div className="relative hidden lg:block">
+                <Image
+                    src="/hero-img.png"
+                    alt="DriveX rental cars"
+                    fill
+                    priority
+                    className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/75 to-zinc-950/85" />
 
-            {/* Background Video */}
-            <video
-                ref={videoRef}
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover"
-            >
-                <source src="/bg.mp4" type="video/mp4" />
-            </video>
+                <div className="relative z-10 flex h-full flex-col justify-between p-12 text-white">
+                    <Link href="/" className="text-2xl font-bold tracking-tight">
+                        Drive<span className="text-white/70">X</span>
+                    </Link>
 
-            {/* Dark Overlay */}
-            <div className="absolute inset-0 bg-black/60" />
+                    <div>
+                        <h2 className="max-w-md text-4xl font-bold leading-tight">
+                            Welcome back to your next journey.
+                        </h2>
+                        <p className="mt-4 max-w-md text-white/75">
+                            Sign in to manage your bookings, pick up where you left off, and
+                            hit the road in minutes.
+                        </p>
 
-            {/* Gradient Glow */}
-            <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-primary/20 via-transparent to-black/40" />
+                        <ul className="mt-10 space-y-4">
+                            {highlights.map(({ icon: Icon, text }) => (
+                                <li key={text} className="flex items-center gap-3 text-sm text-white/85">
+                                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 backdrop-blur">
+                                        <Icon className="size-4.5" />
+                                    </span>
+                                    {text}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
 
-            {/* Form Container */}
-            <div className="
-    relative
-    z-10
-    w-full
-    max-w-md
-    bg-white/10
-    backdrop-blur-xl
-    
-    shadow-2xl
-    rounded-3xl
-    p-8
-  ">
+                    <p className="text-sm text-white/50">
+                        © {new Date().getFullYear()} DriveX. All rights reserved.
+                    </p>
+                </div>
+            </div>
 
-                <div className=" w-full max-w-md    p-8">
-                    <div className="flex flex-col items-center">
-                        <Image src="/logo.png" alt="Logo" width={100} height={50} />
-                        <h1 className="text-2xl font-bold text-gray-300">
+            {/* Form panel */}
+            <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 py-10">
+                <div className="w-full max-w-md">
+                    <div className="mb-8 flex flex-col items-center text-center">
+                        <Image src="/logo.png" alt="Logo" width={110} height={50} className="lg:hidden" />
+                        <h1 className="mt-2 text-2xl font-bold text-zinc-900">
                             Sign in to your account
                         </h1>
-                        <p className="text-sm text-gray-300">Don&apos;t have an account?
-                            <span className="text-primary/80 font-medium cursor-pointer hover:underline">
-                                <Link href="/sign-up">
-                                    Create one
-                                </Link>
-                            </span></p>
+                        <p className="mt-1 text-sm text-zinc-500">
+                            Don&apos;t have an account?{" "}
+                            <Link href="/sign-up" className="font-medium text-primary hover:underline">
+                                Create one
+                            </Link>
+                        </p>
                     </div>
-                    <div className="mt-6">
+
+                    <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
                         <Button
                             type="button"
                             variant="outline"
@@ -141,93 +145,89 @@ export default function SignIn() {
                                     fill="#eb4335"
                                     d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"></path>
                             </svg>
-                            <span>Google</span>
+                            <span>Continue with Google</span>
                         </Button>
+
+                        <div className="my-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                            <hr className="border-zinc-200" />
+                            <span className="text-xs text-zinc-400">Or continue with</span>
+                            <hr className="border-zinc-200" />
+                        </div>
+
+                        <form onSubmit={form.handleSubmit(onSubmit)}>
+                            <Controller
+                                name="email"
+                                control={form.control}
+                                render={({ field, fieldState }) => (
+                                    <Field data-invalid={fieldState.invalid}>
+                                        <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                                        <div className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 mb-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+                                            <Mail className="w-4 h-4 text-zinc-400" />
+                                            <Input
+                                                type="email"
+                                                {...field}
+                                                id={field.name}
+                                                aria-invalid={fieldState.invalid}
+                                                placeholder="you@example.com"
+                                                autoComplete="email"
+                                                className="border-0 focus-visible:ring-0 focus-visible:outline-none shadow-none"
+                                            />
+                                        </div>
+                                    </Field>
+                                )}
+                            />
+                            <Controller
+                                name="password"
+                                control={form.control}
+                                render={({ field, fieldState }) => (
+                                    <Field data-invalid={fieldState.invalid}>
+                                        <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                                        <div className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+                                            <Lock className="w-4 h-4 text-zinc-400" />
+                                            <Input
+                                                type="password"
+                                                {...field}
+                                                id={field.name}
+                                                aria-invalid={fieldState.invalid}
+                                                placeholder="Your password"
+                                                autoComplete="current-password"
+                                                className="border-0 focus-visible:ring-0 focus-visible:outline-none shadow-none"
+                                            />
+                                        </div>
+                                    </Field>
+                                )}
+                            />
+
+                            <Button
+                                type="submit"
+                                disabled={submitting}
+                                className="mt-5 w-full rounded-lg font-medium text-white shadow-md hover:cursor-pointer"
+                            >
+                                {submitting ? (
+                                    <>
+                                        <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />
+                                        <span className="text-sm">Signing in...</span>
+                                    </>
+                                ) : (
+                                    "Sign In"
+                                )}
+                            </Button>
+
+                            <p className="text-xs text-zinc-400 text-center mt-4">
+                                By continuing, you agree to our{" "}
+                                <span className="font-medium text-primary/80 cursor-pointer hover:underline">
+                                    Terms of Service
+                                </span>{" "}
+                                and{" "}
+                                <span className="font-medium text-primary/80 cursor-pointer hover:underline">
+                                    Privacy Policy
+                                </span>
+                                .
+                            </p>
+                        </form>
                     </div>
-
-                    <div className="my-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                        <hr className="border-dashed" />
-                        <span className="text-muted-foreground text-xs">Or continue With</span>
-                        <hr className="border-dashed" />
-                    </div>
-
-                    <form className="mt-2" onSubmit={form.handleSubmit(onSubmit)}>
-
-                        <Controller
-                            name="email"
-                            control={form.control}
-                            render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                                    <div className="flex items-center gap-2 border rounded-lg px-3 bg-transparent mb-4">
-                                        <Mail className="w-4 h-4" />
-                                        <Input
-                                            type="email"
-                                            {...field}
-                                            id={field.name}
-                                            aria-invalid={fieldState.invalid}
-                                            placeholder="you@example.com"
-                                            autoComplete="email"
-                                            className="border-0 focus-visible:ring-0 focus-visible:outline-none shadow-none"
-                                        />
-                                    </div>
-                                </Field>
-                            )}
-                        />
-                        <Controller
-                            name="password"
-                            control={form.control}
-                            render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                                    <div className="flex items-center justify-center gap-2 border rounded-lg px-3  bg-transparent">
-                                        <Lock className="w-4 h-4" />
-                                        <Input
-                                            type="password"
-                                            {...field}
-                                            id={field.name}
-                                            aria-invalid={fieldState.invalid}
-                                            placeholder="Your password"
-                                            autoComplete="current-password"
-                                            className=" border-0 focus-visible:ring-0 focus-visible:outline-none shadow-none"
-                                        />
-                                    </div>
-                                </Field>
-                            )}
-                        />
-
-                        <Button
-                            type="submit"
-                            disabled={submitting}
-                            className="mt-4 w-full rounded-md font-medium text-white shadow-md hover:cursor-pointer"
-                        >
-
-                            {submitting ? (
-                                <>
-                                    <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />
-                                    <span className="text-sm">Signing in...</span>
-                                </>
-                            ) : (
-                                "Sign In"
-                            )}
-                        </Button>
-                        <p className="text-xs text-gray-500 text-center mt-4">
-                            By continuing, you agree to our{" "}
-                            <span className="text-primary/80 font-medium cursor-pointer hover:underline">
-                                Terms of Service
-                            </span>{" "}
-                            and{" "}
-                            <span className="text-primary/80 font-medium cursor-pointer hover:underline">
-                                Privacy Policy
-                            </span>
-                            .
-                        </p>
-                    </form>
-
                 </div>
-
             </div>
-
         </div>
     )
 }

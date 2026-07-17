@@ -18,6 +18,7 @@ import { stateLabel, type VoiceState } from "./types";
 import VoiceOrb from "./VoiceOrb";
 import WaveBars from "./WaveBars";
 import { useVapi } from "@/app/hooks/useVapi";
+import { getCurrentUser } from "@/actions/user.actions";
 
 interface VoiceAgentWidgetProps {
     /** Header title; defaults to the assistant's product name. */
@@ -30,7 +31,7 @@ interface VoiceAgentWidgetProps {
  * live voice orb. The mic starts and ends a real Vapi call; the orb and label
  * follow the live `voiceState`, and the running transcript renders under it.
  */
-const VoiceAgentWidget = ({ title = "Skymax AI Assistant" }: VoiceAgentWidgetProps) => {
+const VoiceAgentWidget = ({ title = "DriveX AI Assistant" }: VoiceAgentWidgetProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const [isTyping, setIsTyping] = useState(false);
     const [draft, setDraft] = useState("");
@@ -106,7 +107,24 @@ const VoiceAgentWidget = ({ title = "Skymax AI Assistant" }: VoiceAgentWidgetPro
             setDemo(true);
             return;
         }
-        await startCall(assistantId);
+
+        // Inject who's signed in + today's date so the assistant's booking tools
+        // work. `userId` MUST be the Mongo _id (what the booking actions look up),
+        // not the better-auth session id — so we read it from getCurrentUser().
+        // `currentDate` lets the assistant resolve "tomorrow", "next Friday", etc.
+        const currentUser = await getCurrentUser();
+        const now = new Date();
+        const currentDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+        await startCall(assistantId, {
+            variableValues: {
+                userId: currentUser?._id ?? "",
+                currentDate,
+                // Greeting name — falls back to "there" so a signed-out or
+                // nameless account never produces "Hey , welcome".
+                customerName: currentUser?.name || "there",
+            },
+        });
     };
 
     const handleDisconnect = () => {
@@ -337,7 +355,7 @@ const VoiceAgentWidget = ({ title = "Skymax AI Assistant" }: VoiceAgentWidgetPro
                         key="orb"
                         type="button"
                         onClick={() => setIsOpen(true)}
-                        aria-label="Open Skymax AI voice assistant"
+                        aria-label="Open DriveX AI voice assistant"
                         initial={{ opacity: 0, scale: 0.6 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.6 }}
