@@ -74,6 +74,13 @@ export const useVapi = () => {
     };
 
     const onMessage = (message: unknown) => {
+      // TEMP diagnostic: surface why a call ended (endedReason) in the browser
+      // console. Remove once the call-ending issue is resolved.
+      const m = message as any;
+      if (m?.type === "end-of-call-report" || m?.type === "status-update") {
+        console.log("[Vapi]", m.type, "endedReason:", m.endedReason, m);
+      }
+
       if (!isTranscript(message)) return;
       if (message.transcriptType === "final") {
         setMessages((prev) => [

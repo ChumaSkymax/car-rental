@@ -143,6 +143,17 @@ type GetAllCarsParams = {
   transmission?: string;
 };
 
+// Escape a user string so it can be dropped literally inside a RegExp
+// (stops characters like "." or "(" from breaking the query or over-matching).
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Whole-value match, but case-insensitive: "suv" matches "SUV", not "Luxury SUV".
+function exactInsensitive(value: string) {
+  return { $regex: `^${escapeRegex(value)}$`, $options: "i" };
+}
+
 export async function getAllCars({
   page = 1,
   limit = 10,
@@ -156,20 +167,24 @@ export async function getAllCars({
     await assertCorrectDatabase();
 
     const filter: Record<string, any> = {};
+    // Name/location are partial + case-insensitive so "los angeles" or a
+    // transcribed "Los Angeles, CA" still match a "Los Angeles" car. Type/fuel/
+    // transmission are whole-value but case-insensitive so "suv" matches "SUV".
+    // (Dropdown values still match themselves, so the dashboard is unaffected.)
     if (search) {
-      filter.name = { $regex: search, $options: "i" };
+      filter.name = { $regex: escapeRegex(search), $options: "i" };
     }
     if (category) {
-      filter.type = category;
+      filter.type = exactInsensitive(category);
     }
     if (location) {
-      filter.location = location;
+      filter.location = { $regex: escapeRegex(location), $options: "i" };
     }
     if (fuel) {
-      filter.fuel = fuel;
+      filter.fuel = exactInsensitive(fuel);
     }
     if (transmission) {
-      filter.transmission = transmission;
+      filter.transmission = exactInsensitive(transmission);
     }
 
     const safeLimit = Math.min(Math.max(limit, 1), 100);
@@ -238,7 +253,7 @@ export async function getCarFilterOptions() {
 export async function getCarById(id: string) {
   try {
     if (!isValidObjectId(id)) {
-      return { success: false, error: "Invalid car id" };
+      return { success: false as const, error: "Invalid car id" };
     }
 
     const car = await Car.findById(id)
@@ -248,14 +263,14 @@ export async function getCarById(id: string) {
       .lean();
 
     if (!car) {
-      return { success: false, error: "Car not found" };
+      return { success: false as const, error: "Car not found" };
     }
 
-    return { success: true, car: JSON.parse(JSON.stringify(car)) };
+    return { success: true as const, car: JSON.parse(JSON.stringify(car)) };
   } catch (error: unknown) {
     console.error("Error connecting to database:", error);
     return {
-      success: false,
+      success: false as const,
       error: error instanceof Error ? error.message : "Unknown error",
     };
   }

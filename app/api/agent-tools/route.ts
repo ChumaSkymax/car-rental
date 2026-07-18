@@ -8,7 +8,11 @@ import {
   getUserBookings,
   updateBooking,
 } from "@/actions/booking.actions";
-import { getAllCars, recommendVehicle } from "@/actions/car.actions";
+import {
+  getAllCars,
+  getCarById,
+  recommendVehicle,
+} from "@/actions/car.actions";
 
 // This one endpoint is the "server URL" for every Vapi tool. Vapi POSTs here
 // when the assistant decides to use a tool; we run the matching action and hand
@@ -92,6 +96,24 @@ async function runTool(
             `${car.name} (${car.type}) — $${car.pricePerDay}/day, ${car.seats} seats, id ${car._id}`,
         )
         .join("; ");
+    }
+
+    case "getCarDetails": {
+      const result = await getCarById(args.carId);
+      if (!result.success) return result.error;
+
+      const car = result.car;
+      const rating = car.rating ? `${car.rating} out of 5` : "not rated yet";
+      const status = car.available
+        ? "available to book"
+        : "not available right now";
+
+      return (
+        `${car.name} is a ${car.year} ${car.type} with ${car.seats} seats, ` +
+        `${car.fuel} fuel, and ${car.transmission} transmission, based in ${car.location}. ` +
+        `It's $${car.pricePerDay} per day, rated ${rating}, and ${status}.` +
+        (car.description ? ` ${car.description}` : "")
+      );
     }
 
     case "checkAvailability": {

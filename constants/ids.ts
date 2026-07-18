@@ -33,4 +33,8 @@ const assistantTooIds = [
     name: "updateBooking",
     id: "f72ac7dc-ddf5-4649-aacd-44b22b8c3ef6",
   },
+  {
+    name: "getCarDetails",
+    id: "ec326747-1a7f-402f-a0c3-f4fa6d68c0db",
+  },
 ];
